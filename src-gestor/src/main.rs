@@ -14,7 +14,7 @@ mod resolver;
 
 use std::collections::HashSet;
 use std::io::{IsTerminal, Write};
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 fn usage() -> ! {
     eprintln!(
@@ -81,10 +81,9 @@ fn cmd_resolve(args: &[String]) {
     // Cargar todas las recetas de los repos (dir de .recipe) + targets directos.
     let mut recipes = Vec::new();
     let mut seen: HashSet<PathBuf> = HashSet::new();
-    let mut queue: Vec<PathBuf> = targets.iter().map(|t| t.clone()).collect();
     // targets pueden ser nombres; se resuelven buscando en los repos.
     let mut loaded: HashSet<String> = HashSet::new();
-    let mut pending: Vec<String> = queue.drain(..).collect();
+    let mut pending: Vec<String> = targets.clone();
 
     while let Some(name) = pending.pop() {
         if loaded.contains(&name) {
