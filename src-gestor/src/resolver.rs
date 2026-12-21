@@ -117,7 +117,7 @@ mod tests {
 
     #[test]
     fn optional_only_when_requested() {
-        let mut b = test_recipe("b", &[]);
+        let b = test_recipe("b", &[]);
         let mut a = test_recipe("a", &[]);
         a.optional_depends = vec!["b".into()];
         let idx = index(vec![a, b]).unwrap();
@@ -127,6 +127,5 @@ mod tests {
         sel.insert("b".to_string());
         let with = resolve(&idx, &["a".into()], &sel).unwrap();
         assert_eq!(with.order, vec!["b", "a"]);
-        let _ = &mut b;
     }
 }
