@@ -241,11 +241,14 @@ pub fn install(recipe: &Recipe, cfg: &InstallConfig) -> Result<Vec<PathBuf>, Str
             .replace("{JOBS}", &cfg.jobs.to_string())
             .replace("{SRC}", &src_dir.display().to_string())
     };
+    // La mayoria de tarballs trae un unico directorio raiz (p. ej. demo-1.0/);
+    // si es el caso, se compila dentro de el, no en src_dir pelado.
+    let build_dir = single_subdir_root(&src_dir).unwrap_or_else(|| src_dir.clone());
     run_logged(
         &format!("{}: compilacion", recipe.name),
         {
             let mut c = Command::new("sh");
-            c.arg("-c").arg(&build_cmd).current_dir(&src_dir);
+            c.arg("-c").arg(&build_cmd).current_dir(&build_dir);
             c.env("DESTDIR", &stage);
             c
         },
@@ -263,6 +266,21 @@ pub fn install(recipe: &Recipe, cfg: &InstallConfig) -> Result<Vec<PathBuf>, Str
         work.display()
     );
     Ok(installed)
+}
+
+/// Si `dir` contiene exactamente un subdirectorio, lo devuelve (raiz del tarball).
+fn single_subdir_root(dir: &Path) -> Option<PathBuf> {
+    let mut entries = std::fs::read_dir(dir).ok()?;
+    let first = entries.next()?.ok()?;
+    if entries.next().is_some() {
+        return None;
+    }
+    let p = first.path();
+    if p.is_dir() {
+        Some(p)
+    } else {
+        None
+    }
 }
 
 pub fn list_residues(tmp_root: &Path) -> Vec<PathBuf> {
