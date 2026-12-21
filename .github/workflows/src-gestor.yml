@@ -1,0 +1,11 @@
+name: src-gestor
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build and test src v0
+        working-directory: src-gestor
+        run: cargo test --release
