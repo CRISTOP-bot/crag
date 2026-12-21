@@ -1,0 +1,19 @@
+# Sistema base @base — orden intencional (src lo resuelve/topologiza).
+# Componente            Etapa
+# kernel vanilla        0 (arranque, ver kernel/)
+# grub                  0 (arranque, reemplazable)
+# binutils              bootstrap
+# gcc pass1/pass2       bootstrap
+# musl                  bootstrap (libc)
+# src                   bootstrap (gestor)
+# openrc                base
+# nsh                   base (shell Live e instalada)
+# coreutils             base
+# util-linux            base
+# findutils             base
+# procps                base
+# herramientas red      base (iproute2 o equivalente: PENDIENTE de fijar)
+# particionado/fs       base (fdisk/parted/mkfs.*: PENDIENTE de fijar conjunto)
+# git + curl + ca-certs base
+# gdb + strace          base (depuracion)
+# xorg + openbox + mupdf base (solo apoyo a documentacion, sin autostart)
