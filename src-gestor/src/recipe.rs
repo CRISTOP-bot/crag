@@ -19,6 +19,9 @@ pub struct Recipe {
     pub depends: Vec<String>,
     /// Dependencias opcionales: `src` debe preguntar antes de incluirlas.
     pub optional_depends: Vec<String>,
+    /// Comando de compilacion declarativo (shell). Placeholders: {STAGE} {JOBS} {SRC}.
+    /// Si falta/vacio, `src` usa `make -j{JOBS} DESTDIR={STAGE} install`.
+    pub build: String,
     /// Archivos/rutas que la receta declara como instalables (relativos al staging).
     pub install_files: Vec<String>,
     /// Metadatos libres (maintainer, license, homepage...).
@@ -34,6 +37,7 @@ impl Recipe {
         let mut options = BTreeMap::new();
         let mut depends = Vec::new();
         let mut opt_depends = Vec::new();
+        let mut build = String::new();
         let mut install_files = Vec::new();
         let mut metadata = BTreeMap::new();
 
@@ -54,6 +58,7 @@ impl Recipe {
                 "sha256" => sha256 = value.to_string(),
                 "depends" => depends = split_list(value),
                 "optional_depends" => opt_depends = split_list(value),
+                "build" => build = value.to_string(),
                 "install_files" => install_files = split_list(value),
                 _ if key.starts_with("option.") => {
                     options.insert(key.trim_start_matches("option.").to_string(), value.to_string());
@@ -86,6 +91,7 @@ impl Recipe {
             options,
             depends,
             optional_depends: opt_depends,
+            build,
             install_files,
             metadata,
         })
