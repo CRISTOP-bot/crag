@@ -1,0 +1,13 @@
+[package]
+name = "src-gestor"
+version = "0.1.0"
+edition = "2021"
+description = "src — gestor source-first de crag (v0 en desarrollo)"
+license = "LicenseRef-Pending"
+
+# Sin dependencias externas a proposito: v0 debe compilar con un rustc
+# preconstruido de la seed, sin red. SHA-256 se verifica con sha256sum(1).
+[dependencies]
+
+[profile.release]
+opt-level = 2
