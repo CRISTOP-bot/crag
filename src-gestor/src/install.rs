@@ -61,16 +61,6 @@ pub fn detect_jobs() -> usize {
     cpus.min(4).max(1)
 }
 
-fn run(step: &str, mut cmd: Command) -> Result<(), String> {
-    let status = cmd
-        .status()
-        .map_err(|e| format!("{step}: no pude ejecutar {}: {e}", cmd.get_program().to_string_lossy()))?;
-    if !status.success() {
-        return Err(format!("{step}: fallo con {status}"));
-    }
-    Ok(())
-}
-
 /// Loguea la salida de un comando a un archivo y tambien a stdout/stderr via heredado.
 /// Devuelve el status real; el caller decide si es fatal.
 fn run_logged(step: &str, mut cmd: Command, log_path: &Path) -> Result<(), String> {
