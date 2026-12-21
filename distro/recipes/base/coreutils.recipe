@@ -1,0 +1,10 @@
+# PENDIENTE: fijar version, fuente y sha256 reales del upstream ANTES de compilar.
+# El sha256 de ceros es un placeholder: src/scripts deben rechazarlo.
+name = coreutils
+version = PENDIENTE
+source = PENDIENTE
+depends =
+optional_depends =
+sha256 = 0000000000000000000000000000000000000000000000000000000000000000
+install_files = PENDIENTE
+meta.status = pending-real-hash-do-not-build
