@@ -9,3 +9,36 @@ jobs:
       - name: Build and test src v0
         working-directory: src-gestor
         run: cargo test --release
+      - name: End-to-end install of demo fixture
+        run: |
+          set -eu
+          cargo build --release --manifest-path src-gestor/Cargo.toml
+          SRC_BIN="$PWD/src-gestor/target/release/src-gestor"
+          WORK="$RUNNER_TEMP/src-e2e"
+          mkdir -p "$WORK/sources" "$WORK/repo" "$WORK/root" "$WORK/tmp"
+          # Generar el tarball del fixture y su hash real en tiempo de CI.
+          tar -czf "$WORK/sources/demo-1.0.tar.gz" -C tests/fixtures demo-1.0
+          HASH=$(sha256sum "$WORK/sources/demo-1.0.tar.gz" | awk '{print $1}')
+          cat > "$WORK/repo/demo.recipe" <<EOF2
+          name = demo
+          version = 1.0
+          source = https://example.invalid/demo-1.0.tar.gz
+          sha256 = $HASH
+          depends =
+          optional_depends =
+          build = make -j{JOBS} DESTDIR={STAGE} install
+          install_files = usr/bin/demo
+          EOF2
+          "$SRC_BIN" install --repo "$WORK/repo" --sources "$WORK/sources" --root "$WORK/root" --tmp "$WORK/tmp" demo
+          test -x "$WORK/root/usr/bin/demo"
+          "$WORK/root/usr/bin/demo" | grep -q demo-fixture
+          echo "E2E OK: $WORK/root/usr/bin/demo"
+      - name: Placeholder recipes are rejected
+        run: |
+          set -eu
+          SRC_BIN="$PWD/src-gestor/target/release/src-gestor"
+          set +e
+          "$SRC_BIN" install --repo distro/recipes/base --root "$RUNNER_TEMP/nope" musl 2>&1 | tee "$RUNNER_TEMP/reject.log"
+          code=${PIPESTATUS[0]:-$?}
+          set -e
+          grep -q "sin hash real" "$RUNNER_TEMP/reject.log" && echo "REJECT OK (placeholder rechazado)"
