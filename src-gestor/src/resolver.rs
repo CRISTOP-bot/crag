@@ -92,6 +92,7 @@ mod tests {
             options: Default::default(),
             depends: depends.iter().map(|s| s.to_string()).collect(),
             optional_depends: vec![],
+            build: String::new(),
             install_files: vec!["usr/bin/x".into()],
             metadata: Default::default(),
         }
